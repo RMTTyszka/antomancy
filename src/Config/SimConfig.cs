@@ -1,0 +1,88 @@
+using Godot;
+
+namespace Antomancy.Config;
+
+/// Todos os valores da simulação. Tudo zerado/neutro por padrão: o design define os números.
+[GlobalClass]
+public partial class SimConfig : Resource
+{
+    // Mapa
+    [ExportGroup("Mapa")]
+    [Export] public int Width = 128;
+    [Export] public int Height = 96;
+    [Export] public int Seed = 0;
+    [Export] public int SurfaceRows = 40;   // linhas da superfície (topo); abaixo é subsolo
+    [Export] public float PlantDensity = 0f;
+    [Export] public float RockDensity = 0f;
+
+    // Índices (por célula)
+    [ExportGroup("Difusão de índices")]
+    [Export] public float HumidityDiffusion = 0f;
+    [Export] public float HeatDiffusion = 0f;
+    [Export] public float HumidityEvaporation = 0f;
+    [Export] public float HeatLoss = 0f;
+    [Export] public float DirtGrowth = 0f;
+    [Export] public float PlantHumidityHold = 0f;
+    [Export] public float PlantHeatReduction = 0f;
+    [Export] public float RockHumidityHold = 0f;
+    [Export] public float RockHeatHold = 0f;
+    [Export] public float PlantInsectAttraction = 0f;
+
+    // Clima (ciclos aleatórios)
+    [ExportGroup("Clima")]
+    [Export] public Vector2 WeatherDurationRange = new(0, 0);
+    [Export] public float RainHumidity = 0f;
+    [Export] public float RainHeat = 0f;
+    [Export] public float SunHumidity = 0f;
+    [Export] public float SunHeat = 0f;
+    [Export] public float WindHumidity = 0f;
+    [Export] public float WindHeat = 0f;
+
+    // Feromônios
+    [ExportGroup("Feromônios")]
+    [Export] public float PheromoneDecayTime = 0f;   // segundos; 0 = sem decaimento
+    [Export] public float PheromoneDeposit = 0f;     // quantidade depositada por passagem
+
+    // Doença/fungo
+    [ExportGroup("Doença")]
+    [Export] public float DiseaseChancePerIndex = 0f;
+    [Export] public float DiseaseDrainPerSecond = 0f;
+
+    // Aranha
+    [ExportGroup("Aranha")]
+    [Export] public float SpiderSpawnBaseChance = 0f;
+    [Export] public float SpiderDensityRadius = 0f;
+    [Export] public float SpiderAttackRadius = 0f;
+    [Export] public float SpiderHungerPerSecond = 0f;
+    [Export] public float SpiderHungryThreshold = 0f;
+
+    // Rainha
+    [ExportGroup("Rainha")]
+    [Export] public float QueenEnergyPerEgg = 0f;
+    [Export] public float QueenEnergyRegen = 0f;
+    [Export] public float QueenMinComfortToLay = 0f;
+    [Export] public float SoldierChancePerThreat = 0f;
+    [Export] public float EggLayInterval = 0f;
+
+    // Formigas
+    [ExportGroup("Formigas")]
+    [Export] public float AntMaxHealth = 1f;
+    [Export] public float AntSpeed = 0f;
+    [Export] public float ThreatPerDangerPheromone = 0f;
+
+    /// Vontade base por [casta, ação]. Tamanho = Caste.Count * AntAction.Count (linha = casta).
+    [ExportGroup("Vontade")]
+    [Export] public float[] CasteActionBase = new float[2 * 8];
+    /// Peso de cada índice de desconforto do ambiente sobre cada ação [índice(3), ação(8)].
+    [Export] public float[] EnvDiscomfortWeight = new float[3 * 8];
+    /// Peso de cada feromônio sobre cada ação [feromônio, ação]; feromônios: Perigo, Alimento, e 3x(Conforto, Desconforto).
+    [Export] public float[] PheromoneWeight = new float[Sim.PheromoneKind.Count * 8];
+
+    // Ideais por entidade
+    [ExportGroup("Faixas ideais")]
+    [Export] public EntityComfort EggComfort = new();
+    [Export] public EntityComfort LarvaComfort = new();
+    [Export] public EntityComfort PupaComfort = new();
+    [Export] public EntityComfort QueenComfort = new();
+    [Export] public EntityComfort AdultComfort = new();
+}
