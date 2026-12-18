@@ -1,7 +1,7 @@
 using Godot;
 namespace Antomancy.Sim;
 
-public enum Terrain { Soil, Rock, Plant, NestRoom, Tunnel }
+public enum Terrain { Soil, Rock, Plant, NestRoom, Tunnel, Air }
 public enum Caste { Worker = 0, Soldier = 1 }
 public enum Stage { Egg, Larva, Pupa, Adult }
 

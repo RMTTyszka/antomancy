@@ -33,12 +33,12 @@ public static class SpiderSpawner
     public static void Step(World w, float dt, List<Spider> spiders)
     {
         var c = w.Cfg;
-        int x = w.Rng.RandiRange(0, w.W - 1), y = w.Rng.RandiRange(0, System.Math.Min(c.SurfaceRows, w.H) - 1);
+        int x = w.Rng.RandiRange(0, w.W - 1), y = System.Math.Min(c.SurfaceRows, w.H) - 1;   // no chão
         float density = 0;
         foreach (var s in spiders)
             if (((Vector2)(s.Pos - new Vector2I(x, y))).Length() <= c.SpiderDensityRadius) density += 1;
         float chance = c.SpiderSpawnBaseChance * dt / (1f + density);
-        if (w.Terr[w.At(x, y)] is Terrain.Rock or Terrain.Plant) return;
+        if (w.Terr[w.At(x, y)] != Terrain.Air) return;
         if (w.Rng.Randf() < chance) spiders.Add(new Spider { Pos = new Vector2I(x, y), Health = c.SpiderMaxHealth });
     }
 }

@@ -76,7 +76,7 @@ public class Colony
             if (_insectTimer >= cfg.InsectDeathInterval)
             {
                 _insectTimer = 0;
-                var p = new Vector2I(World.Rng.RandiRange(0, World.W - 1), World.Rng.RandiRange(0, Mathf.Min(cfg.SurfaceRows, World.H) - 1));
+                var p = new Vector2I(World.Rng.RandiRange(0, World.W - 1), Mathf.Min(cfg.SurfaceRows, World.H) - 1);
                 if (World.Walkable(p.X, p.Y)) Foods.Add(new FoodItem { Pos = p, Units = cfg.CarcassFoodUnits });
             }
         }

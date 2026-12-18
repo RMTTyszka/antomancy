@@ -38,18 +38,57 @@ public class World
 
     void Generate()
     {
+        // Corte lateral: cÃ©u (Air) em cima, terra embaixo. Plantas e pedras ficam em pÃ© sobre o chÃ£o.
         for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
+                Terr[At(x, y)] = IsSurface(y) ? Terrain.Air : Terrain.Soil;
+        int ground = Math.Min(Cfg.SurfaceRows, H) - 1;   // Ãºltima linha de ar (em cima do chÃ£o)
+        var busy = new bool[W];
+        for (int x = 0; x < W; x++)
+        {
+            if (Math.Abs(x - W / 2) <= 3 || busy[x]) continue;   // livre em volta da entrada do ninho
+            float r = Rng.Randf();
+            if (r < Cfg.RockDensity)
             {
-                var t = Terrain.Soil;
-                if (IsSurface(y))
+                int width = Rng.RandiRange(1, 3), height = Rng.RandiRange(1, 2);
+                for (int dx = 0; dx < width && x + dx < W; dx++)
                 {
-                    float r = Rng.Randf();
-                    if (r < Cfg.RockDensity) t = Terrain.Rock;
-                    else if (r < Cfg.RockDensity + Cfg.PlantDensity) t = Terrain.Plant;
+                    if (Math.Abs(x + dx - W / 2) <= 3) break;
+                    busy[x + dx] = true;
+                    int h = (width > 1 && (dx == 0 || dx == width - 1)) ? 1 : height;   // pedra mais baixa nas pontas
+                    for (int dy = 0; dy < h; dy++)
+                        if (ground - dy >= 0) Terr[At(x + dx, ground - dy)] = Terrain.Rock;
                 }
-                Terr[At(x, y)] = t;
             }
+            else if (r < Cfg.RockDensity + Cfg.PlantDensity)
+            {
+                busy[x] = true;
+                int height = Rng.RandiRange(1, 4);
+                for (int dy = 0; dy < height; dy++)
+                    if (ground - dy >= 0) Terr[At(x, ground - dy)] = Terrain.Plant;
+            }
+        }
+    }
+
+    /// Ar com algo sÃ³lido ou planta encostado (8 vizinhos): a formiga se agarra e consegue andar/escalar.
+    bool Supported(int x, int y)
+    {
+        for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (dx == 0 && dy == 0) continue;
+                int nx = x + dx, ny = y + dy;
+                if (In(nx, ny) && Terr[At(nx, ny)] != Terrain.Air) return true;
+            }
+        return false;
+    }
+
+    /// HÃ¡ pedra acima do chÃ£o nesta coluna (protege o solo da chuva e do sol).
+    bool Shaded(int x)
+    {
+        for (int y = 0; y < Cfg.SurfaceRows && y < H; y++)
+            if (Terr[At(x, y)] == Terrain.Rock) return true;
+        return false;
     }
 
     public bool Walkable(int x, int y)
@@ -57,7 +96,7 @@ public class World
         if (!In(x, y)) return false;
         var t = Terr[At(x, y)];
         if (t == Terrain.Tunnel || t == Terrain.NestRoom) return true;
-        return IsSurface(y) && t != Terrain.Rock;
+        return IsSurface(y) && t != Terrain.Rock && Supported(x, y);
     }
 
     /// Passo de simulação dos índices e feromônios.
@@ -135,6 +174,15 @@ public class World
         }
         if (dh == 0 && dt2 == 0) return;
         // Clima age na superfície; a umidade chega ao ninho por difusão.
+        // Chuva e sol caem direto no chão (menos sob pedras); vento age só no ar. O resto chega ao ninho por difusão.
+        if (Weather is Weather.Rain or Weather.Sun && Cfg.SurfaceRows < H)
+            for (int x = 0; x < W; x++)
+            {
+                if (Shaded(x)) continue;
+                int g = At(x, Cfg.SurfaceRows);
+                Idx[(int)Index.Humidity][g] = Mathf.Max(0, Idx[(int)Index.Humidity][g] + dh * dt);
+                Idx[(int)Index.Heat][g] = Mathf.Max(0, Idx[(int)Index.Heat][g] + dt2 * dt);
+            }
         for (int y = 0; y < Cfg.SurfaceRows && y < H; y++)
             for (int x = 0; x < W; x++)
             {
