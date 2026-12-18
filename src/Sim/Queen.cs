@@ -14,7 +14,7 @@ public class Queen
     public Ant TryLay(World w, float dt, float colonyThreat, float comfortMeasure)
     {
         var c = w.Cfg;
-        Energy += c.QueenEnergyRegen * dt;
+        Energy = Mathf.Min(c.QueenMaxEnergy, Energy + c.QueenEnergyRegen * dt);
         _timer += dt;
         if (_timer < c.EggLayInterval) return null;
         if (Energy < c.QueenEnergyPerEgg || comfortMeasure < c.QueenMinComfortToLay) return null;

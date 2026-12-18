@@ -78,6 +78,39 @@ public partial class SimConfig : Resource
     /// Peso de cada feromônio sobre cada ação [feromônio, ação]; feromônios: Perigo, Alimento, e 3x(Conforto, Desconforto).
     [Export] public float[] PheromoneWeight = new float[Sim.PheromoneKind.Count * 8];
 
+
+    // Ações (regras definidas pelo design; números marcados "design" vieram do usuário)
+    [ExportGroup("Ações")]
+    [Export] public float AntMaxEnergy = 100f;           // design
+    [Export] public float FoodUnitEnergy = 25f;          // design: 1 unidade de comida
+    [Export] public float DigEnergyCost = 5f;            // design: cavar 1 tile
+    [Export] public float AntEnergyDrainPerSecond = 0f;
+    [Export] public float AntEatThreshold = 0f;          // come 1 unidade do estoque abaixo disso
+    [Export] public float StarveDamagePerSecond = 0f;
+    [Export] public int CarcassFoodUnits = 10;           // design: barata morta ~10 unidades
+    [Export] public float FoodScentEmitPerUnit = 0f;
+    [Export] public float FoodScentDiffusion = 0f;
+    [Export] public float FoodScentDecay = 0f;
+    [Export] public float WasteVanishSeconds = 600f;     // design: 10 minutos
+    [Export] public float AntsPerRoomCell = 0f;          // capacidade para necessidade de câmaras
+    [Export] public float WorkerDamage = 1f;             // design
+    [Export] public float SoldierDamage = 5f;            // design
+    [Export] public float AttackInterval = 3f;           // design (operária); assumido igual p/ soldado
+    [Export] public float SpiderMaxHealth = 100f;        // design
+    [Export] public float FightSenseRadius = 0f;
+    [Export] public float[] HungerWeight = new float[8]; // peso de (1 - energia/máx) sobre cada ação
+    [Export] public int InitialWorkers = 0;
+    [Export] public int InitialSoldiers = 0;
+
+    [ExportGroup("Crescimento da cria")]
+    [Export] public float EggDuration = 0f;
+    [Export] public float LarvaGrowthNeeded = 0f;
+    [Export] public float PupaDuration = 0f;
+    [Export] public float LarvaHungerPerSecond = 0f;
+    [Export] public float LarvaRegressPerSecond = 0f;
+    [Export] public float GrowthDiscomfortPenalty = 0f;  // calor/umidade fora do ideal reduzem a velocidade
+    [Export] public float QueenMaxEnergy = 100f;
+
     // Ideais por entidade
     [ExportGroup("Faixas ideais")]
     [Export] public EntityComfort EggComfort = new();

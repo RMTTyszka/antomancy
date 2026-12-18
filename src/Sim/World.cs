@@ -13,6 +13,7 @@ public class World
     public readonly float[][] Idx = new float[3][];
     public readonly float[][] Pher;
     public readonly float[] SpiderDensity;
+    public readonly float[] FoodScent;
     public Weather Weather = Weather.Clear;
     public readonly RandomNumberGenerator Rng = new();
 
@@ -27,6 +28,7 @@ public class World
         Pher = new float[PheromoneKind.Count][];
         for (int i = 0; i < Pher.Length; i++) Pher[i] = new float[W * H];
         SpiderDensity = new float[W * H];
+        FoodScent = new float[W * H];
         Generate();
     }
 
@@ -83,6 +85,12 @@ public class World
                 h += Cfg.RockHumidityHold * dt;
                 t += Cfg.RockHeatHold * dt;
             }
+        }
+        Diffuse(FoodScent, next, Cfg.FoodScentDiffusion * dt, blockRock: false);
+        if (Cfg.FoodScentDecay > 0)
+        {
+            float f = Mathf.Exp(-Cfg.FoodScentDecay * dt);
+            for (int i = 0; i < FoodScent.Length; i++) FoodScent[i] *= f;
         }
         if (Cfg.PheromoneDecayTime > 0)
         {

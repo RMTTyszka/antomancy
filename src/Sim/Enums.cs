@@ -1,3 +1,4 @@
+using Godot;
 namespace Antomancy.Sim;
 
 public enum Terrain { Soil, Rock, Plant, NestRoom, Tunnel }
@@ -23,3 +24,11 @@ public static class PheromoneKind
 }
 
 public static class Actions { public const int Count = 8; }
+
+public enum Carry { None, Food, Waste }
+
+public class FoodItem
+{
+    public Vector2I Pos;
+    public int Units;
+}

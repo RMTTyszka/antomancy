@@ -8,6 +8,8 @@ public class Spider
 {
     public Vector2I Pos;
     public float Hunger;
+    public float Health = 100f;
+    public bool Alive => Health > 0;
 
     public void Step(World w, float dt, List<Ant> ants)
     {
@@ -37,6 +39,6 @@ public static class SpiderSpawner
             if (((Vector2)(s.Pos - new Vector2I(x, y))).Length() <= c.SpiderDensityRadius) density += 1;
         float chance = c.SpiderSpawnBaseChance * dt / (1f + density);
         if (w.Terr[w.At(x, y)] is Terrain.Rock or Terrain.Plant) return;
-        if (w.Rng.Randf() < chance) spiders.Add(new Spider { Pos = new Vector2I(x, y) });
+        if (w.Rng.Randf() < chance) spiders.Add(new Spider { Pos = new Vector2I(x, y), Health = c.SpiderMaxHealth });
     }
 }
