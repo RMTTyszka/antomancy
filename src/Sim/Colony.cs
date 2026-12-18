@@ -16,6 +16,7 @@ public class Colony
     public float[] Stored;                       // unidades de comida por célula
     public Vector2I Entrance;
     readonly WeatherCycle _weather = new();
+    float _insectTimer;
     public bool Lost => !Queen.Alive;
 
     public Colony(SimConfig cfg)
@@ -69,6 +70,16 @@ public class Colony
         Spiders.RemoveAll(s => !s.Alive);
         Foods.RemoveAll(f => f.Units <= 0);
         for (int i = Waste.Count - 1; i >= 0; i--) { Waste[i] -= dt; if (Waste[i] <= 0) Waste.RemoveAt(i); }
+        if (cfg.InsectDeathInterval > 0)
+        {
+            _insectTimer += dt;
+            if (_insectTimer >= cfg.InsectDeathInterval)
+            {
+                _insectTimer = 0;
+                var p = new Vector2I(World.Rng.RandiRange(0, World.W - 1), World.Rng.RandiRange(0, Mathf.Min(cfg.SurfaceRows, World.H) - 1));
+                if (World.Walkable(p.X, p.Y)) Foods.Add(new FoodItem { Pos = p, Units = cfg.CarcassFoodUnits });
+            }
+        }
         StepStorage(dt);
         EmitQueenHunger();
         foreach (var f in Foods) World.FoodScent[World.At(f.Pos.X, f.Pos.Y)] += cfg.FoodScentEmitPerUnit * f.Units * dt;

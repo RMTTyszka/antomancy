@@ -99,6 +99,7 @@ public partial class SimConfig : Resource
     [Export] public float SpiderMaxHealth = 100f;        // design
     [Export] public float FightSenseRadius = 0f;
     [Export] public float[] HungerWeight = new float[8]; // peso de (1 - energia/máx) sobre cada ação
+    [Export] public float InsectDeathInterval = 0f;      // evento: a cada N s morre um inseto na superfície e vira carcaça (0 = desligado)
     [Export] public int InitialWorkers = 0;
     [Export] public int InitialSoldiers = 0;
 

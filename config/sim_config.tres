@@ -1,6 +1,126 @@
-[gd_resource type="Resource" script_class="SimConfig" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SimConfig" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://src/Config/SimConfig.cs" id="1"]
+[ext_resource type="Script" path="res://src/Config/EntityComfort.cs" id="2"]
+[ext_resource type="Script" path="res://src/Config/IdealRange.cs" id="3"]
+
+; ===== VALORES PROVISÓRIOS DE TESTE =====
+; Tudo abaixo é provisório (só para a simulação andar), EXCETO o que veio do design:
+; AntMaxEnergy 100, FoodUnitEnergy 25, DigEnergyCost 5, CarcassFoodUnits 10, WasteVanishSeconds 600,
+; WorkerDamage 1, SoldierDamage 5, AttackInterval 3, SpiderMaxHealth 100, StorageCellCapacity 5,
+; FoodPerAnt 0.5, FoodShelfLifeIdeal 3600, FoodShelfLifeWorst 300, QueenHungerThreshold 50, QueenMaxEnergy 100.
+
+[sub_resource type="Resource" id="r_hum"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="r_heat"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="r_dirt"]
+script = ExtResource("3")
+Min = 0.0
+Max = 0.3
+
+[sub_resource type="Resource" id="comfort"]
+script = ExtResource("2")
+Humidity = SubResource("r_hum")
+Heat = SubResource("r_heat")
+Dirt = SubResource("r_dirt")
 
 [resource]
 script = ExtResource("1")
+Width = 128
+Height = 96
+Seed = 1
+SurfaceRows = 40
+PlantDensity = 0.03
+RockDensity = 0.02
+HumidityDiffusion = 0.5
+HeatDiffusion = 0.3
+HumidityEvaporation = 0.002
+HeatLoss = 0.002
+DirtGrowth = 0.01
+PlantHumidityHold = 0.01
+PlantHeatReduction = 0.01
+RockHumidityHold = 0.005
+RockHeatHold = 0.005
+WeatherDurationRange = Vector2(20, 60)
+RainHumidity = 0.05
+RainHeat = -0.01
+SunHumidity = -0.02
+SunHeat = 0.03
+WindHumidity = -0.01
+WindHeat = -0.01
+PheromoneDecayTime = 30.0
+PheromoneDeposit = 0.2
+DiseaseChancePerIndex = 0.002
+DiseaseDrainPerSecond = 0.01
+SpiderSpawnBaseChance = 0.02
+SpiderDensityRadius = 20.0
+SpiderAttackRadius = 3.0
+SpiderHungerPerSecond = 1.0
+SpiderHungryThreshold = 20.0
+QueenEnergyPerEgg = 10.0
+QueenEnergyRegen = 0.5
+QueenMinComfortToLay = -1.0
+SoldierChancePerThreat = 0.05
+EggLayInterval = 5.0
+AntMaxHealth = 10.0
+AntSpeed = 4.0
+ThreatPerDangerPheromone = 1.0
+CasteActionBase = PackedFloat32Array(1, 1, 1, 0.8, 0.8, 0.8, 0.2, 0, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1.5, 0)
+EnvDiscomfortWeight = PackedFloat32Array(0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, 0, 1.0, 0, 0, 0, 0, 0, 0, 2.0, 0, 0, 0)
+PheromoneWeight = PackedFloat32Array(0, 0, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0)
+AntMaxEnergy = 100.0
+FoodUnitEnergy = 25.0
+DigEnergyCost = 5.0
+AntEnergyDrainPerSecond = 0.3
+AntEatThreshold = 30.0
+StarveDamagePerSecond = 0.2
+CarcassFoodUnits = 10
+FoodScentEmitPerUnit = 0.05
+FoodScentDiffusion = 1.0
+FoodScentDecay = 0.1
+WasteVanishSeconds = 600.0
+AntsPerRoomCell = 1.5
+WorkerDamage = 1.0
+SoldierDamage = 5.0
+AttackInterval = 3.0
+SpiderMaxHealth = 100.0
+FightSenseRadius = 15.0
+HungerWeight = PackedFloat32Array(3, 0, 0, 0, 0, 0, 0, 0)
+InsectDeathInterval = 20.0
+InitialWorkers = 20
+InitialSoldiers = 4
+EggDuration = 20.0
+LarvaGrowthNeeded = 40.0
+PupaDuration = 30.0
+LarvaHungerPerSecond = 0.5
+LarvaRegressPerSecond = 0.5
+GrowthDiscomfortPenalty = 0.5
+QueenMaxEnergy = 100.0
+StorageCellCapacity = 5.0
+FoodPerAnt = 0.5
+FoodShelfLifeIdeal = 3600.0
+FoodShelfLifeWorst = 300.0
+SpoilWorstDiscomfort = 2.0
+DirtPerSpoiledUnit = 1.0
+StorageComfort = SubResource("comfort")
+GraveCellCapacity = 1
+GraveMinDistanceFromNest = 15.0
+CorpseVanishSeconds = 300.0
+CorpseDirtPerSecond = 0.01
+GraveDirtPerBodyPerSecond = 0.002
+QueenHungerThreshold = 50.0
+ForageFrustrationBoost = 3.0
+FrustrationGainPerSecond = 0.5
+FrustrationDecayPerSecond = 0.1
+EggComfort = SubResource("comfort")
+LarvaComfort = SubResource("comfort")
+PupaComfort = SubResource("comfort")
+QueenComfort = SubResource("comfort")
+AdultComfort = SubResource("comfort")
