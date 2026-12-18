@@ -26,3 +26,7 @@ window/size/viewport_height=720
 [dotnet]
 
 project/assembly_name="Antomancy"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/simconfig_editor/plugin.cfg")
