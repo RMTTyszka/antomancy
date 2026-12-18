@@ -60,7 +60,7 @@ public class Colony
             a.Threat = World.Pher[PheromoneKind.Danger][World.At(a.Pos.X, a.Pos.Y)] * cfg.ThreatPerDangerPheromone;
             totalThreat += a.Threat;
             a.StepDisease(World, dt);
-            a.EmitPheromones(World, ideal);
+            a.EmitPheromones(World, ideal, dt);
             if (a.Stage == Stage.Adult) { a.Think(World, ideal); a.Act(this, dt); }
             else GrowBrood(a, ideal, dt);
         }
@@ -81,7 +81,7 @@ public class Colony
             }
         }
         StepStorage(dt);
-        EmitQueenHunger();
+        EmitQueenHunger(dt);
         foreach (var f in Foods) World.FoodScent[World.At(f.Pos.X, f.Pos.Y)] += cfg.FoodScentEmitPerUnit * f.Units * dt;
 
         int qc = World.At(Queen.Pos.X, Queen.Pos.Y);
@@ -210,12 +210,12 @@ public class Colony
         return n;
     }
 
-    void EmitQueenHunger()
+    void EmitQueenHunger(float dt)
     {
         var c = World.Cfg;
         if (Queen.Energy >= c.QueenHungerThreshold) return;
         float k = 1f - Queen.Energy / c.QueenHungerThreshold;
-        World.Deposit(PheromoneKind.QueenHunger, Queen.Pos.X, Queen.Pos.Y, c.PheromoneDeposit * k);
+        World.Deposit(PheromoneKind.QueenHunger, Queen.Pos.X, Queen.Pos.Y, c.PheromoneDeposit * k * dt);
     }
 
     /// Célula do ninho com menor desconforto para a cria.

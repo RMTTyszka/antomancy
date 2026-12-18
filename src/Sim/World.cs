@@ -146,6 +146,6 @@ public class World
 
     public void Deposit(int kind, int x, int y, float amount)
     {
-        if (In(x, y)) Pher[kind][At(x, y)] += amount;
+        if (In(x, y)) Pher[kind][At(x, y)] = Mathf.Min(1f, Pher[kind][At(x, y)] + amount);
     }
 }

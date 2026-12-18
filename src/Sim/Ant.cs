@@ -66,7 +66,7 @@ public class Ant
         Current = (AntAction)best;
     }
 
-    public void EmitPheromones(World w, EntityComfort ideal)
+    public void EmitPheromones(World w, EntityComfort ideal, float dt)
     {
         var c = w.Cfg;
         int cell = w.At(Pos.X, Pos.Y);
@@ -74,10 +74,10 @@ public class Ant
         {
             float d = DiscomfortOf(ideal, (Index)i, w.Idx[i][cell]);
             int kind = d > 0 ? PheromoneKind.Discomfort((Index)i) : PheromoneKind.Comfort((Index)i);
-            w.Deposit(kind, Pos.X, Pos.Y, c.PheromoneDeposit * (d > 0 ? d : 1f));
+            w.Deposit(kind, Pos.X, Pos.Y, c.PheromoneDeposit * (d > 0 ? d : 1f) * dt);
         }
-        if (Threat > 0) w.Deposit(PheromoneKind.Danger, Pos.X, Pos.Y, c.PheromoneDeposit * Threat);
-        if (Carry == Carry.Food) w.Deposit(PheromoneKind.Food, Pos.X, Pos.Y, c.PheromoneDeposit);
+        if (Threat > 0) w.Deposit(PheromoneKind.Danger, Pos.X, Pos.Y, c.PheromoneDeposit * Threat * dt);
+        if (Carry == Carry.Food) w.Deposit(PheromoneKind.Food, Pos.X, Pos.Y, c.PheromoneDeposit * dt);
     }
 
     public void StepDisease(World w, float dt)
