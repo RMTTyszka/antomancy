@@ -111,6 +111,20 @@ public partial class SimConfig : Resource
     [Export] public float GrowthDiscomfortPenalty = 0f;  // calor/umidade fora do ideal reduzem a velocidade
     [Export] public float QueenMaxEnergy = 100f;
 
+    [ExportGroup("Estoque de comida")]
+    [Export] public float StorageCellCapacity = 5f;       // design
+    [Export] public float FoodPerAnt = 0.5f;              // design: 1 comida estocada para cada 2 formigas
+    [Export] public float FoodShelfLifeIdeal = 3600f;     // design: 1h em condição ideal
+    [Export] public float FoodShelfLifeWorst = 300f;      // design: 5 min no pior cenário
+    [Export] public float SpoilWorstDiscomfort = 0f;      // desconforto (soma) que equivale ao pior cenário
+    [Export] public EntityComfort StorageComfort = new(); // faixas ideais para guardar comida
+
+    [ExportGroup("Fome da rainha")]
+    [Export] public float QueenHungerThreshold = 50f;     // design: emite abaixo disso, mais forte quanto menor a energia
+    [Export] public float ForageFrustrationBoost = 0f;    // quanto a frustração soma à vontade de forragear
+    [Export] public float FrustrationGainPerSecond = 0f;
+    [Export] public float FrustrationDecayPerSecond = 0f;
+
     // Ideais por entidade
     [ExportGroup("Faixas ideais")]
     [Export] public EntityComfort EggComfort = new();

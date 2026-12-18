@@ -12,7 +12,7 @@ public class Colony
     public readonly List<Spider> Spiders = new();
     public readonly List<FoodItem> Foods = new();
     public readonly List<float> Waste = new();   // lixo fora do ninho: segundos restantes até sumir
-    public int FoodStock;
+    public float[] Stored;                       // unidades de comida por célula
     public Vector2I Entrance;
     readonly WeatherCycle _weather = new();
     public bool Lost => !Queen.Alive;
@@ -20,6 +20,7 @@ public class Colony
     public Colony(SimConfig cfg)
     {
         World = new World(cfg);
+        Stored = new float[cfg.Width * cfg.Height];
         var c = new Vector2I(cfg.Width / 2, cfg.SurfaceRows + 6);
         for (int dy = -1; dy <= 1; dy++)
             for (int dx = -1; dx <= 1; dx++)
@@ -65,6 +66,8 @@ public class Colony
         Spiders.RemoveAll(s => !s.Alive);
         Foods.RemoveAll(f => f.Units <= 0);
         for (int i = Waste.Count - 1; i >= 0; i--) { Waste[i] -= dt; if (Waste[i] <= 0) Waste.RemoveAt(i); }
+        StepStorage(dt);
+        EmitQueenHunger();
         foreach (var f in Foods) World.FoodScent[World.At(f.Pos.X, f.Pos.Y)] += cfg.FoodScentEmitPerUnit * f.Units * dt;
 
         int qc = World.At(Queen.Pos.X, Queen.Pos.Y);
@@ -105,7 +108,73 @@ public class Colony
     {
         int rooms = 0;
         foreach (var t in World.Terr) if (t == Terrain.NestRoom) rooms++;
-        return Ants.Count > rooms * World.Cfg.AntsPerRoomCell;
+        if (Ants.Count > rooms * World.Cfg.AntsPerRoomCell) return true;
+        // Sem espaço de estoque para a meta (1 comida para cada 2 formigas): precisa de câmara.
+        return FoodTarget() > StorageCapacityFree() + StoredTotal();
+    }
+
+    public float FoodTarget() => Ants.Count * World.Cfg.FoodPerAnt;
+
+    float StorageCapacityFree()
+    {
+        float free = 0;
+        for (int i = 0; i < Stored.Length; i++)
+            if (World.Terr[i] == Terrain.NestRoom) free += Mathf.Max(0, World.Cfg.StorageCellCapacity - Stored[i]);
+        return free;
+    }
+
+    public float StoredTotal() { float t = 0; foreach (var v in Stored) t += v; return t; }
+
+    /// Melhor célula (menor desconforto de estoque) com espaço livre.
+    public bool TryPickStorageCell(out Vector2I cell)
+    {
+        var c = World.Cfg; float best = float.MaxValue; cell = default; bool found = false;
+        for (int y = 0; y < World.H; y++)
+            for (int x = 0; x < World.W; x++)
+            {
+                int i = World.At(x, y);
+                if (World.Terr[i] != Terrain.NestRoom || Stored[i] >= c.StorageCellCapacity) continue;
+                float d = Ant.Discomfort(World, c.StorageComfort, i);
+                if (d < best) { best = d; cell = new Vector2I(x, y); found = true; }
+            }
+        return found;
+    }
+
+    public bool StoreFood(Vector2I cell)
+    {
+        int i = World.At(cell.X, cell.Y);
+        if (Stored[i] + 1 > World.Cfg.StorageCellCapacity) return false;
+        Stored[i] += 1; return true;
+    }
+
+    public bool TakeFood()
+    {
+        int best = -1;
+        for (int i = 0; i < Stored.Length; i++) if (Stored[i] >= 1f && (best < 0 || Stored[i] > Stored[best])) best = i;
+        if (best < 0) return false;
+        Stored[best] -= 1; return true;
+    }
+
+    /// Comida estraga: dura FoodShelfLifeIdeal em condição ideal e FoodShelfLifeWorst no pior caso.
+    void StepStorage(float dt)
+    {
+        var c = World.Cfg;
+        for (int i = 0; i < Stored.Length; i++)
+        {
+            if (Stored[i] <= 0) continue;
+            float d = Ant.Discomfort(World, c.StorageComfort, i);
+            float t = c.SpoilWorstDiscomfort > 0 ? Mathf.Clamp(d / c.SpoilWorstDiscomfort, 0f, 1f) : 0f;
+            float life = Mathf.Lerp(c.FoodShelfLifeIdeal, c.FoodShelfLifeWorst, t);
+            Stored[i] = Mathf.Max(0, Stored[i] - dt / life);
+        }
+    }
+
+    void EmitQueenHunger()
+    {
+        var c = World.Cfg;
+        if (Queen.Energy >= c.QueenHungerThreshold) return;
+        float k = 1f - Queen.Energy / c.QueenHungerThreshold;
+        World.Deposit(PheromoneKind.QueenHunger, Queen.Pos.X, Queen.Pos.Y, c.PheromoneDeposit * k);
     }
 
     /// Célula do ninho com menor desconforto para a cria.

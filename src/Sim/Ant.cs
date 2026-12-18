@@ -16,6 +16,7 @@ public class Ant
     public bool Diseased;
     public float Progress;            // crescimento da cria no estágio atual
     public Carry Carry = Carry.None;
+    public float Frustration;         // sobe quando foi buscar comida para a rainha e não havia
     public Ant CarriedBrood;
     public AntAction Current;
     public readonly float[] Will = new float[Actions.Count];
@@ -56,6 +57,7 @@ public class Ant
             for (int p = 0; p < PheromoneKind.Count; p++)
                 v += w.Pher[p][cell] * c.PheromoneWeight[p * Actions.Count + a];
             v += hunger * c.HungerWeight[a];
+            if (a == (int)AntAction.Forage) v += Frustration * c.ForageFrustrationBoost;
             Will[a] = v;
         }
         int best = 0;
@@ -160,7 +162,8 @@ public class Ant
         if (Current != _prev) { ClearPath(); _prev = Current; _hasDrop = false; }
         Energy = Mathf.Max(0, Energy - c.AntEnergyDrainPerSecond * dt);
         if (Energy <= 0) Health -= c.StarveDamagePerSecond * dt;
-        if (Energy < c.AntEatThreshold && col.FoodStock > 0) { col.FoodStock--; Energy = Mathf.Min(c.AntMaxEnergy, Energy + c.FoodUnitEnergy); }
+        Frustration = Mathf.Max(0, Frustration - c.FrustrationDecayPerSecond * dt);
+        if (Energy < c.AntEatThreshold && col.TakeFood()) Energy = Mathf.Min(c.AntMaxEnergy, Energy + c.FoodUnitEnergy);
         _attackCd -= dt;
 
         switch (Current)
@@ -191,14 +194,25 @@ public class Ant
     {
         var w = col.World;
         if (Carry != Carry.Food) return;
-        var q = col.Queen.Pos;
-        if (Follow(w, dt, (x, y) => x == q.X && y == q.Y)) { col.FoodStock++; Carry = Carry.None; }
+        // Destino = célula de ninho mais confortável para guardar comida, com espaço livre.
+        if (!_hasDrop) { if (!col.TryPickStorageCell(out _dropCell)) return; _hasDrop = true; }
+        var d = _dropCell;
+        if (Follow(w, dt, (x, y) => x == d.X && y == d.Y))
+        {
+            _hasDrop = false;
+            if (col.StoreFood(d)) Carry = Carry.None;
+        }
     }
 
     void Feed(Colony col, float dt)
     {
         var w = col.World; var c = w.Cfg;
-        if (col.FoodStock <= 0) return;
+        bool queenHungry = col.Queen.Energy < c.QueenHungerThreshold;
+        if (col.StoredTotal() < 1f)
+        {
+            if (queenHungry) Frustration = Mathf.Min(1f, Frustration + c.FrustrationGainPerSecond * dt);
+            return;
+        }
         Vector2I target; Ant larva = null;
         if (col.Queen.Energy <= c.QueenMaxEnergy - c.FoodUnitEnergy) target = col.Queen.Pos;
         else
@@ -209,7 +223,7 @@ public class Ant
             target = larva.Pos;
         }
         if (!Follow(w, dt, (x, y) => x == target.X && y == target.Y)) return;
-        col.FoodStock--;
+        if (!col.TakeFood()) return;
         if (larva == null) col.Queen.Energy = Mathf.Min(c.QueenMaxEnergy, col.Queen.Energy + c.FoodUnitEnergy);
         else larva.Energy = Mathf.Min(c.AntMaxEnergy, larva.Energy + c.FoodUnitEnergy);
     }

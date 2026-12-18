@@ -20,7 +20,8 @@ public static class PheromoneKind
     /// 2 + 2*i = conforto do índice i, 3 + 2*i = desconforto do índice i
     public static int Comfort(Index i) => 2 + 2 * (int)i;
     public static int Discomfort(Index i) => 3 + 2 * (int)i;
-    public const int Count = 8;
+    public const int Count = 9;
+    public const int QueenHunger = 8;
 }
 
 public static class Actions { public const int Count = 8; }
