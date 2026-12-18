@@ -165,7 +165,9 @@ public class Colony
             float d = Ant.Discomfort(World, c.StorageComfort, i);
             float t = c.SpoilWorstDiscomfort > 0 ? Mathf.Clamp(d / c.SpoilWorstDiscomfort, 0f, 1f) : 0f;
             float life = Mathf.Lerp(c.FoodShelfLifeIdeal, c.FoodShelfLifeWorst, t);
-            Stored[i] = Mathf.Max(0, Stored[i] - dt / life);
+            float lost = Mathf.Min(Stored[i], dt / life);
+            Stored[i] -= lost;
+            World.Idx[2][i] += lost * c.DirtPerSpoiledUnit;   // comida estragada vira sujeira
         }
     }
 

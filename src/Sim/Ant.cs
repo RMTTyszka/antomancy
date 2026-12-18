@@ -166,6 +166,13 @@ public class Ant
         if (Energy < c.AntEatThreshold && col.TakeFood()) Energy = Mathf.Min(c.AntMaxEnergy, Energy + c.FoodUnitEnergy);
         _attackCd -= dt;
 
+        // Se outra ação passou a ter mais vontade que carregar comida, ela solta a comida onde está.
+        if (Carry == Carry.Food && Current != AntAction.CarryFood)
+        {
+            col.Foods.Add(new FoodItem { Pos = Pos, Units = 1 });
+            Carry = Carry.None; _hasDrop = false;
+        }
+
         switch (Current)
         {
             case AntAction.Forage: Forage(col, dt); break;

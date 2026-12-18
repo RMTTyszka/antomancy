@@ -117,6 +117,7 @@ public partial class SimConfig : Resource
     [Export] public float FoodShelfLifeIdeal = 3600f;     // design: 1h em condição ideal
     [Export] public float FoodShelfLifeWorst = 300f;      // design: 5 min no pior cenário
     [Export] public float SpoilWorstDiscomfort = 0f;      // desconforto (soma) que equivale ao pior cenário
+    [Export] public float DirtPerSpoiledUnit = 1f;        // assumido 1:1 (design só disse "vira sujeira")
     [Export] public EntityComfort StorageComfort = new(); // faixas ideais para guardar comida
 
     [ExportGroup("Fome da rainha")]
