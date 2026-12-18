@@ -122,6 +122,7 @@ public partial class SimConfig : Resource
 
     [ExportGroup("Cemitério")]
     [Export] public int GraveCellCapacity = 1;             // sugestão do design (1?), configurável
+    [Export] public float GraveMinDistanceFromNest = 0f;   // células a partir da entrada do ninho; não pode ser muito perto
     [Export] public float CorpseVanishSeconds = 0f;        // 0 = nunca some; design: somem com o tempo
     [Export] public float CorpseDirtPerSecond = 0f;        // sujeira por cadáver fora do cemitério
     [Export] public float GraveDirtPerBodyPerSecond = 0f;  // sujeira por corpo no cemitério (lotação aumenta)

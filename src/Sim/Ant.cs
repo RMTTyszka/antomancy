@@ -267,7 +267,8 @@ public class Ant
         var w = col.World;
         if (Carry == Carry.Corpse)
         {
-            if (Follow(w, dt, (x, y) => w.IsSurface(y) && col.BodiesAt(x, y) < w.Cfg.GraveCellCapacity))
+            if (Follow(w, dt, (x, y) => w.IsSurface(y) && col.BodiesAt(x, y) < w.Cfg.GraveCellCapacity
+                && new Vector2(x - col.Entrance.X, y - col.Entrance.Y).Length() >= w.Cfg.GraveMinDistanceFromNest))
             { _corpse.Pos = Pos; DropCorpse(true); }
             return;
         }
