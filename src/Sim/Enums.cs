@@ -26,7 +26,15 @@ public static class PheromoneKind
 
 public static class Actions { public const int Count = 8; }
 
-public enum Carry { None, Food, Waste }
+public enum Carry { None, Food, Waste, Corpse }
+
+public class Corpse
+{
+    public Vector2I Pos;
+    public bool Carried;
+    public bool Buried;      // já está no cemitério (superfície)
+    public float Age;        // segundos desde que foi enterrado
+}
 
 public class FoodItem
 {

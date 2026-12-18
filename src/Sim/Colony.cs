@@ -12,6 +12,7 @@ public class Colony
     public readonly List<Spider> Spiders = new();
     public readonly List<FoodItem> Foods = new();
     public readonly List<float> Waste = new();   // lixo fora do ninho: segundos restantes até sumir
+    public readonly List<Corpse> Corpses = new();
     public float[] Stored;                       // unidades de comida por célula
     public Vector2I Entrance;
     readonly WeatherCycle _weather = new();
@@ -62,7 +63,9 @@ public class Colony
             if (a.Stage == Stage.Adult) { a.Think(World, ideal); a.Act(this, dt); }
             else GrowBrood(a, ideal, dt);
         }
+        foreach (var a in Ants) if (!a.Alive) Corpses.Add(new Corpse { Pos = a.Pos });
         Ants.RemoveAll(a => !a.Alive);
+        StepCorpses(dt);
         Spiders.RemoveAll(s => !s.Alive);
         Foods.RemoveAll(f => f.Units <= 0);
         for (int i = Waste.Count - 1; i >= 0; i--) { Waste[i] -= dt; if (Waste[i] <= 0) Waste.RemoveAt(i); }
@@ -169,6 +172,31 @@ public class Colony
             Stored[i] -= lost;
             World.Idx[2][i] += lost * c.DirtPerSpoiledUnit;   // comida estragada vira sujeira
         }
+    }
+
+    void StepCorpses(float dt)
+    {
+        var c = World.Cfg;
+        for (int i = Corpses.Count - 1; i >= 0; i--)
+        {
+            var b = Corpses[i];
+            if (b.Carried) continue;
+            int cell = World.At(b.Pos.X, b.Pos.Y);
+            if (b.Buried)
+            {
+                World.Idx[2][cell] += c.GraveDirtPerBodyPerSecond * dt;
+                b.Age += dt;
+                if (c.CorpseVanishSeconds > 0 && b.Age >= c.CorpseVanishSeconds) Corpses.RemoveAt(i);
+            }
+            else World.Idx[2][cell] += c.CorpseDirtPerSecond * dt;
+        }
+    }
+
+    public int BodiesAt(int x, int y)
+    {
+        int n = 0;
+        foreach (var b in Corpses) if (b.Buried && b.Pos.X == x && b.Pos.Y == y) n++;
+        return n;
     }
 
     void EmitQueenHunger()

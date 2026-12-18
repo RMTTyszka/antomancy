@@ -120,6 +120,12 @@ public partial class SimConfig : Resource
     [Export] public float DirtPerSpoiledUnit = 1f;        // assumido 1:1 (design só disse "vira sujeira")
     [Export] public EntityComfort StorageComfort = new(); // faixas ideais para guardar comida
 
+    [ExportGroup("Cemitério")]
+    [Export] public int GraveCellCapacity = 1;             // sugestão do design (1?), configurável
+    [Export] public float CorpseVanishSeconds = 0f;        // 0 = nunca some; design: somem com o tempo
+    [Export] public float CorpseDirtPerSecond = 0f;        // sujeira por cadáver fora do cemitério
+    [Export] public float GraveDirtPerBodyPerSecond = 0f;  // sujeira por corpo no cemitério (lotação aumenta)
+
     [ExportGroup("Fome da rainha")]
     [Export] public float QueenHungerThreshold = 50f;     // design: emite abaixo disso, mais forte quanto menor a energia
     [Export] public float ForageFrustrationBoost = 0f;    // quanto a frustração soma à vontade de forragear

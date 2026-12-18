@@ -18,6 +18,7 @@ public class Ant
     public Carry Carry = Carry.None;
     public float Frustration;         // sobe quando foi buscar comida para a rainha e não havia
     public Ant CarriedBrood;
+    Corpse _corpse;
     public AntAction Current;
     public readonly float[] Will = new float[Actions.Count];
     public bool Alive => Health > 0;
@@ -166,6 +167,7 @@ public class Ant
         if (Energy < c.AntEatThreshold && col.TakeFood()) Energy = Mathf.Min(c.AntMaxEnergy, Energy + c.FoodUnitEnergy);
         _attackCd -= dt;
 
+        if (Carry == Carry.Corpse && Current != AntAction.Clean) { DropCorpse(false); }
         // Se outra ação passou a ter mais vontade que carregar comida, ela solta a comida onde está.
         if (Carry == Carry.Food && Current != AntAction.CarryFood)
         {
@@ -263,6 +265,22 @@ public class Ant
     void Clean(Colony col, float dt)
     {
         var w = col.World;
+        if (Carry == Carry.Corpse)
+        {
+            if (Follow(w, dt, (x, y) => w.IsSurface(y) && col.BodiesAt(x, y) < w.Cfg.GraveCellCapacity))
+            { _corpse.Pos = Pos; DropCorpse(true); }
+            return;
+        }
+        if (Carry == Carry.None && col.Corpses.Exists(b => !b.Carried && !b.Buried))
+        {
+            bool HasBody(int x, int y) { foreach (var b in col.Corpses) if (!b.Carried && !b.Buried && b.Pos.X == x && b.Pos.Y == y) return true; return false; }
+            if (Follow(w, dt, HasBody))
+            {
+                foreach (var b in col.Corpses)
+                    if (!b.Carried && !b.Buried && b.Pos == Pos) { b.Carried = true; _corpse = b; Carry = Carry.Corpse; ClearPath(); return; }
+            }
+            return;
+        }
         if (Carry == Carry.Waste)
         {
             if (Follow(w, dt, (x, y) => w.IsSurface(y))) { col.Waste.Add(w.Cfg.WasteVanishSeconds); Carry = Carry.None; }
@@ -271,6 +289,13 @@ public class Ant
         if (Carry != Carry.None) return;
         bool Dirty(int x, int y) => !w.IsSurface(y) && w.Idx[2][w.At(x, y)] >= 1f;
         if (Follow(w, dt, Dirty)) { w.Idx[2][w.At(Pos.X, Pos.Y)] -= 1f; Carry = Carry.Waste; }
+    }
+
+    void DropCorpse(bool bury)
+    {
+        if (_corpse == null) { Carry = Carry.None; return; }
+        _corpse.Carried = false; _corpse.Pos = Pos; _corpse.Buried = bury; _corpse.Age = 0;
+        _corpse = null; Carry = Carry.None; ClearPath();
     }
 
     void MoveBrood(Colony col, float dt)
