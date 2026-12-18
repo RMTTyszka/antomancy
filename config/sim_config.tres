@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SimConfig" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="SimConfig" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://src/Config/SimConfig.cs" id="1"]
 [ext_resource type="Script" path="res://src/Config/EntityComfort.cs" id="2"]
@@ -10,26 +10,131 @@
 ; WorkerDamage 1, SoldierDamage 5, AttackInterval 3, SpiderMaxHealth 100, StorageCellCapacity 5,
 ; FoodPerAnt 0.5, FoodShelfLifeIdeal 3600, FoodShelfLifeWorst 300, QueenHungerThreshold 50, QueenMaxEnergy 100.
 
-[sub_resource type="Resource" id="r_hum"]
+[sub_resource type="Resource" id="storage_hum"]
 script = ExtResource("3")
 Min = 0.3
 Max = 0.7
 
-[sub_resource type="Resource" id="r_heat"]
+[sub_resource type="Resource" id="storage_heat"]
 script = ExtResource("3")
 Min = 0.3
 Max = 0.7
 
-[sub_resource type="Resource" id="r_dirt"]
+[sub_resource type="Resource" id="storage_dirt"]
 script = ExtResource("3")
 Min = 0.0
 Max = 0.3
 
-[sub_resource type="Resource" id="comfort"]
+[sub_resource type="Resource" id="storage_comfort"]
 script = ExtResource("2")
-Humidity = SubResource("r_hum")
-Heat = SubResource("r_heat")
-Dirt = SubResource("r_dirt")
+Humidity = SubResource("storage_hum")
+Heat = SubResource("storage_heat")
+Dirt = SubResource("storage_dirt")
+
+[sub_resource type="Resource" id="egg_hum"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="egg_heat"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="egg_dirt"]
+script = ExtResource("3")
+Min = 0.0
+Max = 0.3
+
+[sub_resource type="Resource" id="egg_comfort"]
+script = ExtResource("2")
+Humidity = SubResource("egg_hum")
+Heat = SubResource("egg_heat")
+Dirt = SubResource("egg_dirt")
+
+[sub_resource type="Resource" id="larva_hum"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="larva_heat"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="larva_dirt"]
+script = ExtResource("3")
+Min = 0.0
+Max = 0.3
+
+[sub_resource type="Resource" id="larva_comfort"]
+script = ExtResource("2")
+Humidity = SubResource("larva_hum")
+Heat = SubResource("larva_heat")
+Dirt = SubResource("larva_dirt")
+
+[sub_resource type="Resource" id="pupa_hum"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="pupa_heat"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="pupa_dirt"]
+script = ExtResource("3")
+Min = 0.0
+Max = 0.3
+
+[sub_resource type="Resource" id="pupa_comfort"]
+script = ExtResource("2")
+Humidity = SubResource("pupa_hum")
+Heat = SubResource("pupa_heat")
+Dirt = SubResource("pupa_dirt")
+
+[sub_resource type="Resource" id="queen_hum"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="queen_heat"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="queen_dirt"]
+script = ExtResource("3")
+Min = 0.0
+Max = 0.3
+
+[sub_resource type="Resource" id="queen_comfort"]
+script = ExtResource("2")
+Humidity = SubResource("queen_hum")
+Heat = SubResource("queen_heat")
+Dirt = SubResource("queen_dirt")
+
+[sub_resource type="Resource" id="adult_hum"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="adult_heat"]
+script = ExtResource("3")
+Min = 0.3
+Max = 0.7
+
+[sub_resource type="Resource" id="adult_dirt"]
+script = ExtResource("3")
+Min = 0.0
+Max = 0.3
+
+[sub_resource type="Resource" id="adult_comfort"]
+script = ExtResource("2")
+Humidity = SubResource("adult_hum")
+Heat = SubResource("adult_heat")
+Dirt = SubResource("adult_dirt")
 
 [resource]
 script = ExtResource("1")
@@ -109,7 +214,7 @@ FoodShelfLifeIdeal = 3600.0
 FoodShelfLifeWorst = 300.0
 SpoilWorstDiscomfort = 2.0
 DirtPerSpoiledUnit = 1.0
-StorageComfort = SubResource("comfort")
+StorageComfort = SubResource("storage_comfort")
 GraveCellCapacity = 1
 GraveMinDistanceFromNest = 15.0
 CorpseVanishSeconds = 300.0
@@ -119,8 +224,8 @@ QueenHungerThreshold = 50.0
 ForageFrustrationBoost = 3.0
 FrustrationGainPerSecond = 0.5
 FrustrationDecayPerSecond = 0.1
-EggComfort = SubResource("comfort")
-LarvaComfort = SubResource("comfort")
-PupaComfort = SubResource("comfort")
-QueenComfort = SubResource("comfort")
-AdultComfort = SubResource("comfort")
+EggComfort = SubResource("egg_comfort")
+LarvaComfort = SubResource("larva_comfort")
+PupaComfort = SubResource("pupa_comfort")
+QueenComfort = SubResource("queen_comfort")
+AdultComfort = SubResource("adult_comfort")

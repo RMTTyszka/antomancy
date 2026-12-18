@@ -3,6 +3,7 @@ using Godot;
 namespace Antomancy.Config;
 
 /// Faixa ideal de um índice. Fora dela gera desconforto.
+[Tool]
 [GlobalClass]
 public partial class IdealRange : Resource
 {

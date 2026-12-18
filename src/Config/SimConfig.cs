@@ -3,6 +3,7 @@ using Godot;
 namespace Antomancy.Config;
 
 /// Todos os valores da simulação. Tudo zerado/neutro por padrão: o design define os números.
+[Tool]
 [GlobalClass]
 public partial class SimConfig : Resource
 {

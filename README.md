@@ -6,6 +6,7 @@ Simulação de ninho de formigas em Godot 4.6 (C#), visão de cima. O jogador s�
 Abra a pasta no Godot 4.6 .NET, compile (Build) e rode `scenes/Main.tscn`.
 
 ## Configuração
+Painel "SimConfig" no editor: ative em Projeto > Configurações do Projeto > Plugins (SimConfig Editor); ele aparece no painel inferior, em abas por seção, com botão Salvar.
 Todos os números ficam em `SimConfig` (Resource). Abra `config/sim_config.tres` e edite no Inspector, incluindo as faixas ideais por entidade (ovo, larva, pupa, rainha, adulta). Valores padrão são neutros/zero: o design define os números.
 
 ## Estado
