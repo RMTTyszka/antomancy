@@ -12,7 +12,9 @@ public partial class SimulationRoot : Node2D
 
     public override void _Ready()
     {
-        Config ??= GD.Load<SimConfig>("res://config/sim_config.tres") ?? new SimConfig();
+        const string path = "res://config/sim_config.tres";
+        Config ??= ResourceLoader.Exists(path) ? GD.Load<SimConfig>(path) : null;
+        Config ??= new SimConfig();
         _colony = new Colony(Config);
     }
 
